@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Passage — Build a resume that clears the scan",
+  title: "Passage — Small tools that actually work",
   description:
-    "Fill in your details or upload an existing resume, then export a clean, ATS-ready resume as PDF or Word.",
+    "A growing set of focused tools: build an ATS-ready resume today, with job search and shopping tools on the way.",
 };
 
 export default function RootLayout({

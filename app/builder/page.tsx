@@ -14,6 +14,10 @@ import {
 import UploadPanel from "@/components/builder/UploadPanel";
 import ResumePreview from "@/components/builder/ResumePreview";
 import ExportBar from "@/components/builder/ExportBar";
+import { autoFillFromText } from "@/lib/autofill";
+import AccountMenu from "@/components/AccountMenu";
+import Steps from "@/components/Steps";
+import FeatureGrid from "@/components/FeatureGrid";
 
 const STORAGE_KEY = "passage-resume-data";
 
@@ -31,6 +35,7 @@ export default function BuilderPage() {
   const [data, setData] = useState<ResumeData>(emptyResume);
   const [tab, setTab] = useState<Tab>("Personal");
   const [loaded, setLoaded] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
     try {
@@ -47,6 +52,12 @@ export default function BuilderPage() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data, loaded]);
 
+  const handleAutoFill = async (text: string) => {
+    const filled = await autoFillFromText(text);
+    setData(filled);
+    setTab("Personal");
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-line">
@@ -57,15 +68,31 @@ export default function BuilderPage() {
               passage
             </span>
           </Link>
-          <span className="font-mono text-[12px] text-ink-soft hidden sm:inline">
-            saved automatically in this browser
-          </span>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setShowIntro((v) => !v)}
+              className="font-mono text-[12px] text-ink-soft hover:text-ink transition-colors"
+            >
+              how it works
+            </button>
+            <span className="font-mono text-[12px] text-ink-soft hidden md:inline">
+              saved automatically in this browser
+            </span>
+            <AccountMenu />
+          </div>
         </div>
       </header>
 
+      {showIntro && (
+        <div className="border-b border-line bg-paper-dim/30 animate-fadein">
+          <Steps />
+          <FeatureGrid />
+        </div>
+      )}
+
       <main className="max-w-7xl mx-auto w-full px-6 py-8 grid lg:grid-cols-[1fr_420px] gap-10 flex-1">
         <div className="space-y-6 min-w-0">
-          <UploadPanel />
+          <UploadPanel onAutoFill={handleAutoFill} />
 
           <div className="flex flex-wrap gap-1 border-b border-line">
             {TABS.map((t) => (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AccountMenu from "@/components/AccountMenu";
 
 export default function SiteHeader() {
   return (
@@ -10,19 +11,14 @@ export default function SiteHeader() {
             passage
           </span>
         </Link>
-        <nav className="flex items-center gap-6">
+        <nav className="flex items-center gap-4">
           <a
-            href="/#how-it-works"
+            href="/#services"
             className="hidden sm:inline font-mono text-[13px] text-ink-soft hover:text-ink transition-colors"
           >
-            how it works
+            browse tools
           </a>
-          <Link
-            href="/builder"
-            className="font-mono text-[13px] px-4 py-2 bg-ink text-paper hover:bg-scan transition-colors"
-          >
-            start building →
-          </Link>
+          <AccountMenu />
         </nav>
       </div>
     </header>

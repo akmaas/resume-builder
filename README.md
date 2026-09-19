@@ -80,12 +80,66 @@ Then open [http://localhost:3000](http://localhost:3000).
 - **What the exported PDF/Word file looks like**: `lib/pdfExport.tsx` and
   `lib/docxExport.ts`.
 
+## Login (email + Google — no SMS costs)
+
+People can log in with a magic link sent to their email, or with Google —
+both are free at any scale, unlike phone/SMS OTP which bills per message.
+This uses **Supabase Auth**. Accounts exist now; saving each user's
+resumes to their account is the natural next step once you're ready for
+it (Supabase also gives you the database for that when the time comes).
+
+### Setting it up
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In your project → **Authentication → Providers**, make sure **Email**
+   is on (it is by default) and toggle on **Google**. For Google, you'll
+   need an OAuth Client ID/Secret from the
+   [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+   — Supabase's Google provider page shows you exactly which redirect URL
+   to paste into Google's setup.
+3. In **Authentication → URL Configuration**, set your **Site URL** to
+   your real domain (e.g. `https://akmaas.com`) once it's live, so email
+   links point to the right place instead of localhost.
+4. In your project → **Settings → API**, copy the **Project URL** and the
+   **anon public key**.
+5. **On Vercel:** Settings → Environment Variables → add
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` with
+   those two values → redeploy.
+6. **Running locally:** add the same two variables to `.env.local` (see
+   `.env.local.example`).
+
+Without these two variables set, every other part of the site still works
+normally — only the "log in" button and `/login` page need them.
+
 ## How the "upload" step works
 
-Per your choice, uploading a PDF or DOCX does **not** auto-fill the form —
-it extracts the raw text (entirely in the browser, using `pdfjs-dist` for
-PDF and `mammoth` for DOCX) and shows it in a copyable text box, so the
-person can pull sentences into the right fields themselves. If you ever
-want auto-fill later, that's a bigger addition (typically an AI call to
-structure the raw text into fields) and would need a small backend or an
-API key — happy to help with that when you're ready.
+Uploading a PDF or DOCX extracts the raw text entirely in the browser
+(using `pdfjs-dist` for PDF and `mammoth` for DOCX) and shows it in a
+copyable text box. From there, the person can either copy sentences into
+the form fields manually, or click **"auto-fill the form with AI"**, which
+sends that extracted text to Claude and gets back the same information
+sorted into the right fields — they should still review it afterward, since
+AI can misread details.
+
+The auto-fill button calls a small serverless function at
+`app/api/parse-resume/route.ts` (this runs on Vercel automatically — no
+separate server needed). That function is the only part of this project
+that isn't pure client-side, and it needs an Anthropic API key.
+
+### Setting up the API key
+
+1. Get a key from [console.anthropic.com](https://console.anthropic.com)
+   (Settings → API Keys). This is billed per use on your own Anthropic
+   account — auto-fill costs a small fraction of a cent per resume with the
+   default model.
+2. **On Vercel:** go to your project → Settings → Environment Variables →
+   add `ANTHROPIC_API_KEY` with your key as the value → Save. Then redeploy
+   (Deployments tab → latest deployment → Redeploy) so it picks up the new
+   variable.
+3. **Running locally:** copy `.env.local.example` to `.env.local` and put
+   your key in there. `.env.local` is already git-ignored, so it won't get
+   pushed to GitHub.
+
+Without this key set, the rest of the site works exactly as before — only
+the "auto-fill with AI" button will show an error, and manual copy/paste
+from the extracted text still works.

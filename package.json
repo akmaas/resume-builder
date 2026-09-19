@@ -16,7 +16,9 @@
     "@react-pdf/renderer": "^3.4.4",
     "pdfjs-dist": "3.11.174",
     "mammoth": "^1.8.0",
-    "file-saver": "^2.0.5"
+    "file-saver": "^2.0.5",
+    "@supabase/supabase-js": "^2.115.0",
+    "@supabase/ssr": "^0.12.6"
   },
   "devDependencies": {
     "typescript": "^5.5.4",

@@ -3,7 +3,11 @@
 import { useRef, useState } from "react";
 import { extractTextFromFile } from "@/lib/parseFile";
 
-export default function UploadPanel() {
+export default function UploadPanel({
+  onAutoFill,
+}: {
+  onAutoFill: (text: string) => Promise<void>;
+}) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">(
     "idle"
@@ -12,6 +16,10 @@ export default function UploadPanel() {
   const [error, setError] = useState("");
   const [fileName, setFileName] = useState("");
   const [copied, setCopied] = useState(false);
+  const [autoFillStatus, setAutoFillStatus] = useState<
+    "idle" | "loading" | "done" | "error"
+  >("idle");
+  const [autoFillError, setAutoFillError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (file: File) => {
@@ -38,6 +46,20 @@ export default function UploadPanel() {
     await navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
+  };
+
+  const runAutoFill = async () => {
+    setAutoFillStatus("loading");
+    setAutoFillError("");
+    try {
+      await onAutoFill(text);
+      setAutoFillStatus("done");
+    } catch (e) {
+      setAutoFillError(
+        e instanceof Error ? e.message : "Couldn't auto-fill the form."
+      );
+      setAutoFillStatus("error");
+    }
   };
 
   return (
@@ -91,7 +113,7 @@ export default function UploadPanel() {
           )}
 
           {status === "done" && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[12px] text-ink-soft">
                   extracted from {fileName}
@@ -110,6 +132,35 @@ export default function UploadPanel() {
                 rows={10}
                 className="w-full border border-line bg-white px-3 py-2.5 text-[13px] leading-relaxed text-ink-soft font-mono"
               />
+
+              <div className="border-t border-line pt-3 space-y-2">
+                <button
+                  type="button"
+                  onClick={runAutoFill}
+                  disabled={autoFillStatus === "loading"}
+                  className="font-mono text-[13px] px-4 py-2.5 bg-signal text-paper hover:opacity-90 transition-opacity disabled:opacity-50 w-full"
+                >
+                  {autoFillStatus === "loading"
+                    ? "reading your resume…"
+                    : "✨ auto-fill the form with AI"}
+                </button>
+                <p className="text-[12px] text-ink-soft/70 leading-relaxed">
+                  This sends the extracted text to Claude to sort it into the
+                  form fields below — review everything after, since AI can
+                  misread details. This replaces what&apos;s currently in the
+                  form.
+                </p>
+                {autoFillStatus === "done" && (
+                  <p className="font-mono text-[12px] text-signal">
+                    done — check the tabs below and fix anything that&apos;s off.
+                  </p>
+                )}
+                {autoFillStatus === "error" && (
+                  <p className="font-mono text-[12px] text-redact">
+                    {autoFillError}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>
