@@ -1,0 +1,3 @@
+{"name":"AKMASS","short_name":"AKMASS","start_url":".","display":"standalone",
+ "background_color":"#f7f6f4","theme_color":"#222222",
+ "icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}

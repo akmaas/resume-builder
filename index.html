@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>AKMASS</title></head>
+<body>
+<aside id="side">
+  <div class="brand-logo">
+  <span class="l1">A</span><span class="l2">K</span><span class="l3">M</span><span class="l4">A</span><span class="l5">A</span><span class="l6">'S</span>
+</div>
+<button class="nav active" data-view="chat"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+  <button class="nav" data-view="resume"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>ATS Resume Builder</button>
+  <div id="sessionList"></div>
+  <div id="history"></div>
+</aside>
+
+<main>
+
+  <button id="menu">☰</button>
+
+  <section id="chat" class="view active">
+    <div id="msgs"><h1 id="hello">Hi, what can I help you with?</h1></div>
+    <div id="chip" hidden></div>
+	<form id="chatForm">
+	  <button type="button" id="attach" title="Attach file">+</button>
+	  <input type="file" id="chatFile" hidden accept=".pdf,.docx,.xls,.xlsx,.csv,image/*">
+	  <input id="prompt" placeholder="Message AKMASS, or attach a file to summarize" autocomplete="off">
+	  <button>➤</button>
+	</form>
+  </section>
+
+  <section id="resume" class="view">
+    <div class="rb">
+      <div class="rb-left">
+        <details class="upload">
+          <summary>Already have a resume? Upload it for reference <span>+</span></summary>
+          <p>Upload a .docx or .pdf. AKMASS reads it on your device and fills the form below.</p>
+          <input type="file" id="file" accept=".docx,.pdf">
+          <small id="upMsg"></small>
+        </details>
+        <nav id="tabs"></nav>
+        <div id="tabBody"></div>
+      </div>
+      <div class="rb-right">
+        <div class="cap">LIVE PREVIEW</div>
+        <div id="paper"></div>
+        <button id="dlPdf" class="dark">download pdf ↓</button>
+        <button id="dlDocx" class="light">download .docx ↓</button>
+        <small id="fnHint"></small>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="lib/mammoth.browser.min.js"></script>
+<script src="lib/docx.umd.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/tesseract.min.js"></script>
+<script src="app.js" type="module"></script>
+<script src="resume.js" type="module"></script>
+</body></html>

@@ -1,0 +1,49 @@
+import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
+
+// Load models only from local files, not the internet
+env.allowLocalModels = true;
+env.allowRemoteModels = false;
+env.localModelPath = 'models/';
+env.backends.onnx.wasm.wasmPaths = '/lib/';
+
+const MODEL = 'onnx-community/Qwen2.5-0.5B-Instruct';
+//const MODEL = 'onnx-community/Qwen2.5-1.5B-Instruct';
+
+// Load the model once, when the worker starts
+let genPromise = null;
+const loadModel = () => genPromise ??= pipeline('text-generation', MODEL, {
+  device: 'webgpu',
+  dtype: 'q4'
+});
+loadModel();
+
+onmessage = async ({data: {id, messages}}) => {
+  try {
+    const gen = await loadModel();
+
+    // Send each word to the page as it is generated
+    const streamer = new TextStreamer(gen.tokenizer, {
+      skip_prompt: true,
+      skip_special_tokens: true,
+      callback_function: (chunk) => postMessage({id, partial: chunk}),
+    });
+
+    const chat = [
+      {role: 'system', content: 'You are a helpful assistant. Answer general questions clearly and accurately. If you are not sure, say so.'},
+      ...messages.filter(m => m.role !== 'system')
+    ];
+
+    const r = await gen(chat, {
+      max_new_tokens: 512,
+      temperature: 0.3,
+      top_p: 0.9,
+      repetition_penalty: 1.1,
+      do_sample: true,
+      streamer
+    });
+    postMessage({id, done: true, text: r[0].generated_text.at(-1).content});
+  } catch (err) {
+    console.error('AI worker error:', err);
+    postMessage({id, done: true, text: 'Error: ' + (err?.message || err)});
+  }
+};

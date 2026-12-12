@@ -1,0 +1,835 @@
+*{box-sizing:border-box;margin:0}
+body{font:15px system-ui,sans-serif;background:#fafafa;color:#222;display:flex;height:100dvh;overflow:hidden}
+button{cursor:pointer}
+
+/* Left sidebar: always the same */
+#side{width:260px;flex-shrink:0;background:#fafafa;padding:12px;display:flex;flex-direction:column;gap:6px}
+.logo{font-weight:800;font-size:22px;letter-spacing:2px;padding:8px}
+.nav{all:unset;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.nav svg{flex-shrink:0}
+.nav:hover,.nav.active{background:#fff}
+.label{font-size:12px;color:#888;margin-top:14px}
+#history{overflow:auto;flex:1}
+#history div{padding:8px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Right area: shows the selected feature */
+main{flex:1;min-width:0;height:100%;position:relative;overflow:hidden;background:#fff}
+.view{display:none;height:100%;flex-direction:column}
+.view.active{display:flex}
+#menu{display:none}
+
+/* Chat */
+#chat{padding:20px}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#hello{margin:auto;font-weight:400}
+.m{padding:10px 14px;border-radius:14px;max-width:80%;white-space:pre-wrap}
+.u{background:#222;color:#fff;align-self:flex-end}.a{background:#fff}
+#chatForm{display:flex;gap:8px;background:#fff;border-radius:30px;padding:8px 14px;border:1px solid #ddd}
+#prompt{flex:1;border:0;outline:0;font-size:16px;background:none}
+
+/* ATS Resume Builder */
+.rb{display:grid;grid-template-columns:1.5fr 1fr;gap:32px;padding:24px;height:100%;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;background:#fff}
+.rb-left{overflow:auto;padding-right:6px;min-height:0}
+.rb-right{display:flex;flex-direction:column;gap:10px;min-height:0}
+.upload{background:#f3f1ec;border:1px solid #ddd;padding:18px 24px;margin-bottom:24px}
+.upload summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+.upload p{margin:10px 0;font-size:13px;color:#666}
+#tabs{display:flex;gap:6px;border-bottom:1px solid #ddd;margin-bottom:20px;overflow:auto}
+#tabs button{all:unset;cursor:pointer;padding:12px 18px;white-space:nowrap;border-bottom:2px solid transparent}
+#tabs button.on{border-color:#111;font-weight:600}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.fg label{display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#444}
+.fg .full{grid-column:1/-1}
+.fg input,.fg textarea{border:1px solid #ccc;border-radius:0;padding:14px;background:#fff;font:14px ui-monospace,Menlo,Consolas,monospace;text-transform:none;letter-spacing:0}
+.fg textarea{min-height:130px;resize:vertical}
+.card{border:1px solid #ddd;padding:16px;margin-bottom:16px;background:#fff}
+.mini{all:unset;cursor:pointer;font-size:12px;text-decoration:underline;margin-right:14px}
+.cap{font-size:12px;letter-spacing:.15em;color:#444}
+#paper{flex:1;background:#fff;border:1px solid #eee;padding:28px;overflow:auto;font:12px/1.45 Arial,sans-serif;color:#000;min-height:0}
+#paper .empty{text-align:center;color:#888;font:13px ui-monospace,monospace;margin-top:30%}
+#paper h1{font-size:20px;text-align:center}
+#paper .ct{text-align:center;margin:4px 0 8px}
+#paper h2{font-size:12px;border-bottom:1px solid #000;margin:14px 0 6px;text-transform:uppercase}
+#paper ul{margin:3px 0 6px 18px;padding:0}
+#paper .row{display:flex;justify-content:space-between;font-weight:700}
+.dark,.light{padding:16px;font:600 14px ui-monospace,monospace;border:1px solid #111}
+.dark{background:#111827;color:#fff}.light{background:#fff;color:#111}
+button:disabled{opacity:.5;cursor:not-allowed}
+#fnHint{color:#888;font-size:12px}
+input,textarea{font:inherit}
+
+/* Mobile */
+@media(max-width:900px){
+ #side{position:fixed;inset:0 auto 0 0;z-index:9;transform:translateX(-100%);transition:.2s}
+ #side.open{transform:none}
+ #menu{display:block;position:absolute;top:8px;left:8px;z-index:5;border:0;background:none;font-size:22px}
+ #chat{padding-top:46px}
+ .rb{grid-template-columns:1fr;overflow:auto;padding-top:50px}
+ .rb-left{overflow:visible}
+ #paper{min-height:420px;flex:none}
+ .fg{grid-template-columns:1fr}
+}
+
+/* Print / Save as PDF: only the resume */
+@media print{
+ body *{visibility:hidden}
+ #paper,#paper *{visibility:visible}
+ #paper{position:fixed;inset:0;border:0;padding:.6in;overflow:visible}
+}
+#attach{border:0;background:none;font-size:18px}
+#chip{align-self:flex-start;margin:0 0 8px 8px;padding:6px 12px;border-radius:14px;background:#fff;border:1px solid #ddd;font-size:13px}
+#chip[hidden]{display:none}
+#chip b{cursor:pointer;margin-left:8px}
+.welcome{margin:auto;text-align:center;max-width:520px}
+.welcome h2{margin:0 0 6px;font-weight:600}
+.welcome p{color:#666;margin:0 0 14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.opt,.lang{border:1px solid #ddd;background:#fff;border-radius:18px;padding:8px 14px;cursor:pointer;font:inherit;color:#222}
+.opt:hover,.lang:hover{background:#f3f3f3}
+.picker{align-self:flex-start;max-width:520px;background:#fff;border:1px solid #eee;border-radius:12px;padding:12px}
+.picker p{margin:0 0 8px}
+.picker .opts{justify-content:flex-start;margin-top:0}
+#chatForm button:disabled,
+#chatForm textarea:disabled,
+#chatForm input:disabled,
+#attach:disabled {
+  background: #bdbdbd !important;
+  color: #666 !important;
+  border-color: #bdbdbd !important;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+#sessionList {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#sessionList .group-title {
+  margin: 16px 12px 6px;
+  font-size: 13px;
+  color: #777;
+}
+#sessionList .session {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 14px;
+  color: #444;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sessionList .session:hover { background: #ececec; }
+#sessionList .session.active { background: #e6e6e1; color: #111; }
+/* ---------- Google-style AKMAAS logo ---------- */
+/* Optional: add this line in <head> of index.html for a Google-like font.
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet"> */
+
+.brand-logo {
+  display: inline-flex;
+  font-family: "Product Sans", "Google Sans", "Poppins", Arial, Helvetica, sans-serif;
+  font-size: 30px;          /* change this to make the logo bigger or smaller */
+  font-weight: 500;         /* Google's logo is medium weight, not bold */
+  letter-spacing: -0.5px;
+  line-height: 1;
+  user-select: none;
+}
+
+.brand-logo span {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.brand-logo span:hover { transform: translateY(-3px); }
+
+/* Google's exact logo colors: blue, red, yellow, blue, green, red */
+.brand-logo .l1 { color: #4285F4; }   /* A */
+.brand-logo .l2 { color: #EA4335; }   /* K */
+.brand-logo .l3 { color: #FBBC05; }   /* M */
+.brand-logo .l4 { color: #4285F4; }   /* A */
+.brand-logo .l5 { color: #34A853; }   /* A */
+.brand-logo .l6 { color: #EA4335; }   /* S */
+
+/* ---------- General look ---------- */
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #f4f6fb;
+  color: #1f2430;
+}
+
+#side {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f8fc 100%);
+  border-right: 1px solid #e6e9f2;
+  padding: 16px 12px;
+}
+
+/* Sidebar navigation buttons */
+.nav {
+  border-radius: 10px;
+  padding: 9px 12px;
+  transition: background 0.15s ease;
+}
+.nav:hover { background: #eef1f8; }
+.nav.active { background: #e4e9f7; font-weight: 600; }
+
+/* Chat history entries */
+#sessionList .session {
+  border-radius: 10px;
+  transition: background 0.15s ease;
+}
+#sessionList .session:hover { background: #eef1f8; }
+#sessionList .session.active {
+  background: #e4e9f7;
+  color: #111;
+  font-weight: 600;
+}
+
+/* Chat bubbles */
+#msgs .msg, #msgs > div {
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Input form */
+#chatForm {
+  background: #ffffff;
+  border: 1px solid #e0e4ee;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 8px;
+}
+#chatForm textarea {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+/* Send button */
+#chatForm button[type="submit"], #send {
+  background: linear-gradient(135deg, #4d96ff, #9d4edd);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+/* ---------- Layout and theme ---------- */
+:root {
+  --bg: #f7f8fb;
+  --side: #f1f3f7;
+  --card: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #1a73e8;
+  --accent-soft: #e8f0fe;
+  --border: #e5e7eb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---------- Sidebar ---------- */
+#side {
+  width: 270px;
+  height: 100vh;
+  padding: 18px 14px;
+  background: var(--side);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+#side .logo,
+#side h1,
+#side .brand {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 4px 10px 18px;
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav:hover { background: #e3e7ee; }
+.nav.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* History: section labels and items */
+#side .section-label,
+#side .label,
+#side h3,
+#side h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 18px 12px 6px;
+}
+#side .history,
+#side .chat-list,
+#side ul { list-style: none; margin: 0; padding: 0; }
+#side .history-item,
+#side .chat-item,
+#side li {
+  display: block;
+  padding: 9px 12px;
+  margin: 2px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  height: auto !important;
+  min-height: 36px;
+  overflow: visible;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  cursor: pointer;
+}
+#side .history-item:hover,
+#side .chat-item:hover { background: #e3e7ee; }
+#side .history-item.active,
+#side .chat-item.active { background: var(--accent-soft); font-weight: 600; }
+/* Hide duplicated text if the title is rendered twice */
+#side .history-item small,
+#side .chat-item small { display: none; }
+
+/* ---------- Chat area ---------- */
+#msgs {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 8%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.m {
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  font-size: 15px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.m.u { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.m.a { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+
+.welcome { text-align: center; margin: auto; padding: 20px; }
+.welcome h2 { font-size: 30px; font-weight: 600; margin: 0 0 8px; }
+.welcome p { color: var(--muted); margin: 0 0 22px; }
+.opts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.opt, .lang {
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.opt:hover, .lang:hover { background: var(--accent-soft); border-color: var(--accent); }
+.picker { align-self: flex-start; padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+
+/* ---------- Input bar ---------- */
+#chatForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 8% 18px;
+  padding: 8px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+#chatForm:focus-within { border-color: var(--accent); }
+#prompt {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  padding: 8px 6px;
+  resize: none;
+}
+#chatForm button {
+  border: 0;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 16px;
+}
+#chatForm button:hover:not(:disabled) { background: var(--accent); color: #fff; }
+#chatForm button:disabled, #chatForm.busy { opacity: 0.6; cursor: not-allowed; }
+#chip {
+  margin: 0 8% 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Mobile ---------- */
+#menu { display: none; }
+@media (max-width: 800px) {
+  #menu { display: inline-block; }
+  #side {
+    position: fixed;
+    left: 0; top: 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    z-index: 20;
+    box-shadow: 4px 0 18px rgba(0,0,0,0.12);
+  }
+  #side.open { transform: translateX(0); }
+  #msgs { padding: 18px 4%; }
+  #chatForm { margin: 10px 3% 14px; }
+  .m { max-width: 90%; }
+}
+/* ================= SIDEBAR (final, replaces earlier sidebar rules) ================= */
+#side {
+  width: 260px;
+  flex-shrink: 0;
+  height: 100%;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  background: #f9fafb;
+  border-right: 1px solid #e5e7eb;
+}
+
+.brand-logo {
+  display: flex;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  padding: 6px 10px 14px;
+}
+
+/* New chat and ATS Resume Builder buttons */
+#side .nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1f2937;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+#side .nav svg { flex-shrink: 0; }
+#side .nav:hover { background: #eef1f8; }
+#side .nav.active { background: #e4e9f7; font-weight: 600; }
+
+/* Chat history list */
+#sessionList {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+#sessionList .group-title {
+  margin: 14px 10px 4px;
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.3;
+}
+#sessionList .session {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#sessionList .session:hover { background: #eef1f8; }
+#sessionList .session.active { background: #e4e9f7; color: #111; font-weight: 600; }
+
+/* Attach button: shows the "+" from index.html */
+#attach {
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+  padding: 0;
+}
+
+/* Mobile: sidebar slides in from the left */
+@media (max-width: 900px) {
+  #side {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 9;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.12);
+  }
+  #side.open { transform: none; }
+}
+/* Stop history rows from shrinking and overlapping */
+#sessionList .session,
+#sessionList .group-title {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 34px;
+}
+#sessionList .group-title {
+  min-height: 0;
+  padding-top: 4px;
+}
+#sessionList {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+/* ================= UNIFIED THEME (chat + ATS Resume Builder) ================= */
+:root {
+  --bg: #f9fafb;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --accent: #1a73e8;
+  --accent-soft: #e4e9f7;
+  --hover: #eef1f8;
+  --border: #e5e7eb;
+  --radius: 10px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Base */
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+main { background: var(--bg); }
+
+/* Buttons: one style everywhere */
+#menu,
+.nav,
+.opt,
+.lang,
+#chatForm button,
+#dlPdf,
+#dlDocx,
+.upload summary,
+#tabs button {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.nav { background: transparent; border-color: transparent; }
+.nav:hover,
+.opt:hover,
+.lang:hover,
+#tabs button:hover { background: var(--hover); }
+.nav.active,
+#tabs button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+/* Primary and secondary action buttons */
+#dlPdf,
+button.dark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+#dlDocx,
+button.light {
+  background: var(--panel);
+  color: var(--text);
+}
+#dlPdf:hover, button.dark:hover { filter: brightness(0.95); }
+
+/* Attach and send buttons in the input bar */
+#chatForm button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 0;
+}
+#chatForm button:hover:not(:disabled) { background: var(--accent); color: #fff; }
+
+/* Inputs and text areas */
+input:not(#prompt),
+textarea,
+select {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+}
+input:not(#prompt):focus,
+textarea:focus,
+select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* Chat input bar */
+#chatForm {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+}
+#chatForm:focus-within { border-color: var(--accent); }
+#prompt {
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+#chip { color: var(--muted); font-size: 13px; }
+
+/* Chat messages */
+.m { font-family: var(--font); font-size: 15px; border-radius: 16px; }
+.m.u { background: var(--accent); color: #fff; }
+.m.a { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+
+/* ATS Resume Builder: panels, preview and labels */
+.rb { background: var(--bg); }
+.rb-left,
+.rb-right {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.rb-right { background: var(--bg); }
+.cap {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+#paper {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+details.upload {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+details.upload p,
+#upMsg,
+#fnHint { color: var(--muted); font-size: 13px; }
+
+/* Headings and text in the chat welcome screen */
+#hello, .welcome h2 { font-family: var(--font); color: var(--text); font-weight: 600; }
+/* ================= RIGHT PANE: always milky white ================= */
+.rb .rb-right {
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 231, 235, 0.9);
+  border-radius: 14px;
+}
+.rb .rb-right #paper,
+.rb .rb-right .cap {
+  background: rgba(255, 255, 255, 0.9);
+}
+/* ================= RIGHT PANE: milky white (chat + resume preview) ================= */
+main,
+main #chat,
+main .view,
+.rb .rb-right {
+  background: rgba(255, 255, 255, 0.85) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+main #msgs,
+main #chat .view {
+  background: transparent !important;
+}
+/* ================= ATS RESUME BUILDER: milky white everywhere ================= */
+#resume,
+#resume .rb,
+#resume .rb-left,
+#resume .rb-right,
+#resume .rb-right #paper,
+#resume details.upload,
+#resume details.upload summary,
+#resume #tabs,
+#resume #tabBody,
+#resume .rb-left > *,
+#resume .rb-right > * {
+  background-color: rgba(255, 255, 255, 0.85) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#resume .rb-left,
+#resume .rb-right {
+  border-color: rgba(229, 231, 235, 0.9) !important;
+}
+#resume details.upload summary span {
+  background: transparent !important;
+}
+/* ================= ATS RESUME BUILDER: single milky panel + fixed buttons ================= */
+#resume .rb-left,
+#resume .rb-right {
+  background: rgba(255, 255, 255, 0.85) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 231, 235, 0.9) !important;
+  border-radius: 14px;
+}
+
+/* Inner wrappers stay transparent so there are no extra frames */
+#resume .rb-left *,
+#resume .rb-right * {
+  background-color: transparent !important;
+  box-shadow: none;
+}
+
+/* Keep the live preview paper readable */
+#resume .rb-right #paper {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Inputs keep a light fill so text stays readable */
+#resume input,
+#resume textarea,
+#resume select {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Tabs: keep the active tab visible */
+#resume #tabs button.active {
+  background-color: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+/* Download buttons: restore colors */
+#resume #dlPdf {
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+#resume #dlDocx {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: var(--text) !important;
+}
+/* ---------- "+" attach menu ---------- */
+#attachMenu {
+  position: fixed;
+  z-index: 50;
+  min-width: 200px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+#attachMenu[hidden] { display: none; }
+#attachMenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+#attachMenu button:hover { background: var(--hover, #eef1f8); color: var(--text); }
+/* ---------- Formatted AI replies ---------- */
+.m.a { white-space: normal; line-height: 1.6; }
+.m.a p { margin: 0 0 .6em; }
+.m.a h2, .m.a h3, .m.a h4 { margin: .8em 0 .4em; font-weight: 700; line-height: 1.3; }
+.m.a h2 { font-size: 1.25em; }
+.m.a h3 { font-size: 1.1em; }
+.m.a h4 { font-size: 1em; }
+.m.a ul, .m.a ol { margin: .3em 0 .6em; padding-left: 1.4em; }
+.m.a li { margin: .25em 0; }
+.m.a hr { border: 0; border-top: 1px solid var(--border); margin: .9em 0; }
+.m.a strong { font-weight: 700; }
+.m.a code { background: rgba(0, 0, 0, .06); padding: .1em .35em; border-radius: 5px; font-size: .92em; }
+.m.a pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px; overflow-x: auto; }
+.m.a pre code { background: none; padding: 0; color: inherit; }
+.m.a a { color: var(--accent); }
+.m.a > *:last-child { margin-bottom: 0; }
