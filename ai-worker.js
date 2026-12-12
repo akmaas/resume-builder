@@ -1,8 +1,9 @@
-import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
+//import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
 // Load models only from local files, not the internet
-env.allowLocalModels = true;
-env.allowRemoteModels = false;
+env.allowLocalModels = false;  //false for online
+env.allowRemoteModels = true;  //true for online
 env.localModelPath = 'models/';
 env.backends.onnx.wasm.wasmPaths = '/lib/';
 
