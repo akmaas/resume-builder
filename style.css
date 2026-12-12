@@ -833,3 +833,9 @@ main #chat .view {
 .m.a pre code { background: none; padding: 0; color: inherit; }
 .m.a a { color: var(--accent); }
 .m.a > *:last-child { margin-bottom: 0; }
+.disclaimer {
+  text-align: center;
+  font-size: 0.8em;
+  opacity: 0.7;
+  margin: 6px 0 0;
+}

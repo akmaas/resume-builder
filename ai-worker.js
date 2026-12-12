@@ -1,11 +1,11 @@
-//import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
-import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
+//import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
 // Load models only from local files, not the internet
-env.allowLocalModels = false;  //false for online
-env.allowRemoteModels = true;  //true for online
-//env.localModelPath = 'models/';    // it is needed for local run
-//env.backends.onnx.wasm.wasmPaths = '/lib/';  // it is needed for local run
+env.allowLocalModels = true;  //false for online
+env.allowRemoteModels = false;  //true for online
+env.localModelPath = 'models/';    // it is needed for local run
+env.backends.onnx.wasm.wasmPaths = '/lib/';  // it is needed for local run
 
 const MODEL = 'onnx-community/Qwen2.5-0.5B-Instruct';
 //const MODEL = 'onnx-community/Qwen2.5-1.5B-Instruct';
@@ -30,16 +30,16 @@ onmessage = async ({data: {id, messages}}) => {
     });
 
     const chat = [
-      {role: 'system', content: 'You are a helpful assistant. Answer general questions clearly and accurately. If you are not sure, say so.'},
+	  {role: 'system', content: 'You are a helpful assistant. Answer briefly. If you are not sure of a fact, say you are not sure instead of guessing.' }
       ...messages.filter(m => m.role !== 'system')
     ];
 
     const r = await gen(chat, {
-      max_new_tokens: 512,
-      temperature: 0.3,
+      max_new_tokens: 200,
+      temperature: 0.2,
       top_p: 0.9,
       repetition_penalty: 1.1,
-      do_sample: true,
+      do_sample: false,
       streamer
     });
     postMessage({id, done: true, text: r[0].generated_text.at(-1).content});
