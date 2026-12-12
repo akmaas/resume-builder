@@ -1,5 +1,5 @@
 //import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
 // Load models only from local files, not the internet
 env.allowLocalModels = false;  //false for online
