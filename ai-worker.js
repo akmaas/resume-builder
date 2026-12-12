@@ -1,11 +1,11 @@
-import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
-//import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+//import { pipeline, env, TextStreamer } from './lib/transformers.min.js';
+import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
 // Load models only from local files, not the internet
-env.allowLocalModels = true;  //false for online
-env.allowRemoteModels = false;  //true for online
-env.localModelPath = 'models/';    // it is needed for local run
-env.backends.onnx.wasm.wasmPaths = '/lib/';  // it is needed for local run
+env.allowLocalModels = false;  //false for online
+env.allowRemoteModels = true;  //true for online
+//env.localModelPath = 'models/';    // it is needed for local run
+//env.backends.onnx.wasm.wasmPaths = '/lib/';  // it is needed for local run
 
 const MODEL = 'onnx-community/Qwen2.5-0.5B-Instruct';
 //const MODEL = 'onnx-community/Qwen2.5-1.5B-Instruct';
