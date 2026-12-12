@@ -4,8 +4,8 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 // Load models only from local files, not the internet
 env.allowLocalModels = false;  //false for online
 env.allowRemoteModels = true;  //true for online
-env.localModelPath = 'models/';
-env.backends.onnx.wasm.wasmPaths = '/lib/';
+//env.localModelPath = 'models/';    // it is needed for local run
+//env.backends.onnx.wasm.wasmPaths = '/lib/';  // it is needed for local run
 
 const MODEL = 'onnx-community/Qwen2.5-0.5B-Instruct';
 //const MODEL = 'onnx-community/Qwen2.5-1.5B-Instruct';
